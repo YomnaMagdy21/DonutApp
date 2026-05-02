@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -53,12 +54,11 @@ import com.example.donutapp.ui.theme.Gray
 import com.example.donutapp.ui.theme.Primary
 
 
-@Preview(showBackground = true)
 @Composable
-fun LoginScreen(){
+fun LoginScreen(onClick: () -> Unit){
     Box {
         BackgroundUI()
-        CardUI()
+        CardUI(onClick)
     }
 }
 
@@ -88,7 +88,7 @@ fun BackgroundUI(){
 }
 
 @Composable
-fun CardUI(){
+fun CardUI(onClick: () -> Unit){
     Card(elevation = CardDefaults.cardElevation(defaultElevation = 2.dp) ,
         modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 180.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize().background(Color.White)) {
@@ -96,9 +96,9 @@ fun CardUI(){
             TextFieldUI("Email")
             TextFieldUI("Password")
             ForgetPasswordText(Modifier.align(alignment = Alignment.End))
-            SignInButton()
+            SignInButton(onClick)
             DividerUI()
-            IconsUI()
+            IconsUI(onClick)
         }
     }
 }
@@ -213,23 +213,25 @@ fun TextFieldUI(placeHolder: String){
 
 @Composable
 fun ForgetPasswordText(modifier: Modifier){
+    val context = LocalContext.current
     Text("Forgot password?", color = Gray,
         modifier = modifier.padding(end = 32.dp, top = 8.dp)
-            .clickable { Toast.makeText(null, "Forgot password", Toast.LENGTH_SHORT).show() },
+            .clickable { Toast.makeText(context, "Forgot password", Toast.LENGTH_SHORT).show() },
         fontSize = 8.sp,
         fontWeight = FontWeight.Normal
     )
 }
 
 @Composable
-fun SignInButton(){
-    Button(onClick = {},
+fun SignInButton(onClick: () -> Unit){
+    Button(onClick = onClick ,
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Primary),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 32.dp).padding(top = 24.dp)
     ){
         Text("Sign In",
             fontSize = 14.sp,
+            color = Color.White,
             fontWeight = FontWeight.Bold
         )
     }
@@ -245,27 +247,24 @@ fun DividerUI(){
 }
 
 @Composable
-fun IconsUI(){
+fun IconsUI(onClick: () -> Unit){
     Row(modifier = Modifier.padding(vertical = 20.dp)) {
-        Box(
-            modifier = Modifier
-                .size(60.dp)
-                .padding(6.dp)
-                .clip(CircleShape)
-                .border(1.dp, Gray, CircleShape)
-        ){
-            Image(painter = painterResource(id = R.drawable.ic_facebook), contentDescription = "google",
-                modifier = Modifier.padding(10.dp))
-        }
-        Box(
-            modifier = Modifier
-                .size(60.dp)
-                .padding(6.dp)
-                .clip(CircleShape)
-                .border(1.dp, Gray, CircleShape)
-        ){
-            Image(painter = painterResource(id = R.drawable.ic_google), contentDescription = "facebook",
-                modifier = Modifier.padding(10.dp))
-        }
+        MyIcon(R.drawable.ic_facebook, "facebook", onClick)
+        MyIcon(R.drawable.ic_google, "google", onClick)
     }
-  }
+}
+
+@Composable
+fun MyIcon(icon: Int, iconDescription: String, onClick: () -> Unit){
+    Box(
+        modifier = Modifier
+            .size(60.dp)
+            .padding(6.dp)
+            .clip(CircleShape)
+            .border(1.dp, Gray, CircleShape)
+            .clickable{ onClick() }
+    ){
+        Image(painter = painterResource(id = icon), contentDescription = iconDescription,
+            modifier = Modifier.padding(10.dp))
+    }
+}

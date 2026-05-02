@@ -13,3 +13,7 @@ val Pink40 = Color(0xFF7D5260)
 val Primary = Color(0xFFFF9666)
 
 val Gray = Color(0xFFA8A7A7)
+
+val TextColor = Color(0xFF174C4F)
+
+val Background = Color(0xFFFFF6F2)
