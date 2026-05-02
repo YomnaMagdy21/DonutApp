@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.donutapp.presentation.LoginScreen
 import com.example.donutapp.ui.theme.DonutAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +20,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DonutAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                DonutAppContent()
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+fun DonutAppContent() {
+    LoginScreen()
 }
+
 
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
     DonutAppTheme {
-        Greeting("Android")
     }
 }
