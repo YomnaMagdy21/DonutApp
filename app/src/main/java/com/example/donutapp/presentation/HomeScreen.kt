@@ -48,16 +48,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.example.donutapp.data.Categories
+import com.example.donutapp.data.getDonutsData
+import com.example.donutapp.data.getHotDrinksData
+import com.example.donutapp.data.getIcedDrinksData
 import com.example.donutapp.ui.theme.Background
 import com.example.donutapp.ui.theme.Primary
 import com.example.donutapp.ui.theme.TextColor
 
 
-@Preview(showBackground = true)
 @Composable
-fun HomeScreen(){
-    val vm: HomeViewModel = viewModel()
-    val state by vm.featured.collectAsState()
+fun HomeScreen(state: List<Featured>){
     Column(modifier = Modifier
         .fillMaxSize()
         .background(color = Background)
@@ -67,23 +67,44 @@ fun HomeScreen(){
         SubTitles("Featured")
         Featured(state)
         SubTitles("Categories")
-        CategoriesButtons(vm)
+        CategoriesButtons()
     }
 }
 
 @Composable
 fun TopBarUI(){
     Row(modifier = Modifier.fillMaxWidth()) {
-        Card(elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)){
-            Row(modifier = Modifier
-                .background(color = Color.White)
-                .padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(painter = painterResource(id = R.drawable.ic_location), contentDescription = "location")
-                Text("Choose a location", modifier = Modifier.padding(horizontal =  10.dp),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextColor)
-                Image(painter = painterResource(id = R.drawable.ic_down_arrow), contentDescription = "arrow")
+        var isVisible by remember { mutableStateOf(false) }
+        Box {
+            if (isVisible) {
+                Card(
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    modifier = Modifier.height(150.dp).width(175.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color.White,
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .background(color = Color.White)
+                            .padding(8.dp), verticalAlignment = Alignment.CenterVertically
+                    ) {
+                    }
+                }
+            }
+            Card(elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)){
+                Row(modifier = Modifier
+                    .background(color = Color.White)
+                    .padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(painter = painterResource(id = R.drawable.ic_location), contentDescription = "location")
+                    Text("Choose a location", modifier = Modifier.padding(horizontal =  10.dp),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextColor)
+                    Image(painter = painterResource(id = if (isVisible) R.drawable.ic_up_arrow2 else R.drawable.ic_down_arrow2),
+                        contentDescription = "arrow",
+                        modifier = Modifier.size(10.dp).clickable { isVisible = !isVisible } )
+                }
             }
         }
         Spacer(modifier = Modifier.weight(1f))
@@ -144,7 +165,7 @@ fun FeaturedItem(item: Featured) {
 }
 
 @Composable
-fun CategoriesButtons(vm: HomeViewModel = viewModel()) {
+fun CategoriesButtons() {
     var selectedCategory by remember { mutableStateOf("Hot") }
     val categories = listOf("Hot", "Iced", "Donuts")
 
@@ -171,10 +192,13 @@ fun CategoriesButtons(vm: HomeViewModel = viewModel()) {
                 Spacer(modifier = Modifier.weight(0.2f))
         }
     }
-    LaunchedEffect(selectedCategory) {
-        vm.getCategories(selectedCategory)
+
+    val state = when (selectedCategory) {
+        "Hot" ->  getHotDrinksData()
+        "Iced" ->  getIcedDrinksData()
+        else -> { getDonutsData() }
     }
-    val state by vm.categories.collectAsState()
+
     CategoriesUI(state)
 }
 

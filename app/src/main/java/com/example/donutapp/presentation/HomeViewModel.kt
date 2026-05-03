@@ -17,9 +17,6 @@ class HomeViewModel @Inject constructor(): ViewModel() {
     private val _featured = MutableStateFlow<List<Featured>>(emptyList())
     val featured: StateFlow<List<Featured>> = _featured
 
-    private val _categories = MutableStateFlow<List<Categories>>(emptyList())
-    val categories: StateFlow<List<Categories>> = _categories
-
 
     init {
         getFeatured()
@@ -29,14 +26,6 @@ class HomeViewModel @Inject constructor(): ViewModel() {
         _featured.value = getFeaturedData()
     }
 
-    fun getCategories(category: String){
-        when(category){
-            "Hot" ->  _categories.value = getHotDrinksData()
-            "Iced" ->  _categories.value = getIcedDrinksData()
-            "Donuts" -> _categories.value = getDonutsData()
-
-        }
-    }
 }
 
 
