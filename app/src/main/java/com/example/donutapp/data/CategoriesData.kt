@@ -2,6 +2,11 @@ package com.example.donutapp.data
 
 import com.example.donutapp.R
 
+fun getFeaturedData(): List<Categories> = listOf(
+    Categories(R.drawable.pumpkin_spice,"Pumpkin Spice",4.00),
+    Categories(R.drawable.strawberry_lemon,"Strawberry Lemon",3.75)
+)
+
 fun getHotDrinksData(): List<Categories> = listOf(
     Categories(R.drawable.original_coffee,"Original Coffee"),
     Categories(R.drawable.tea,"Tea"),

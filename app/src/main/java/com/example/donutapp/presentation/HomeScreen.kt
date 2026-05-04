@@ -31,7 +31,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.donutapp.R
-import com.example.donutapp.data.Featured
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,29 +56,32 @@ import com.example.donutapp.ui.theme.TextColor
 
 
 @Composable
-fun HomeScreen(state: List<Featured>){
+fun HomeScreen(state: List<Categories>, onClick: (String) -> Unit, onCartClick: () -> Unit){
     Column(modifier = Modifier
+        .verticalScroll(rememberScrollState())
         .fillMaxSize()
         .background(color = Background)
         .padding(horizontal = 18.dp, vertical = 12.dp)) {
-        TopBarUI()
+        TopBarUI(onCartClick)
         Title()
         SubTitles("Featured")
-        Featured(state)
+        Featured(state, onClick)
         SubTitles("Categories")
-        CategoriesButtons()
+        CategoriesButtons(onClick)
     }
 }
 
 @Composable
-fun TopBarUI(){
+fun TopBarUI(onCartClick: () -> Unit){
     Row(modifier = Modifier.fillMaxWidth()) {
         var isVisible by remember { mutableStateOf(false) }
         Box {
             if (isVisible) {
                 Card(
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                    modifier = Modifier.height(150.dp).width(175.dp),
+                    modifier = Modifier
+                        .height(150.dp)
+                        .width(175.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = Color.White,
                     )
@@ -103,7 +105,9 @@ fun TopBarUI(){
                         color = TextColor)
                     Image(painter = painterResource(id = if (isVisible) R.drawable.ic_up_arrow2 else R.drawable.ic_down_arrow2),
                         contentDescription = "arrow",
-                        modifier = Modifier.size(10.dp).clickable { isVisible = !isVisible } )
+                        modifier = Modifier
+                            .size(10.dp)
+                            .clickable { isVisible = !isVisible } )
                 }
             }
         }
@@ -114,7 +118,7 @@ fun TopBarUI(){
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)){
             Image(painter = painterResource(id = R.drawable.cart), contentDescription = "cart",
-                modifier = Modifier.padding(6.dp))
+                modifier = Modifier.padding(6.dp).clickable { onCartClick() })
         }
     }
 }
@@ -135,20 +139,22 @@ fun SubTitles(subTitle: String){
 }
 
 @Composable
-fun Featured(data: List<Featured>){
+fun Featured(data: List<Categories>, onClick: (String) -> Unit){
     LazyRow() {
         items(data) { item ->
-            FeaturedItem(item)
+            FeaturedItem(item, onClick)
         }
     }
 }
 
 @Composable
-fun FeaturedItem(item: Featured) {
+fun FeaturedItem(item: Categories, onClick: (String) -> Unit) {
         Card(elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             colors = CardDefaults.cardColors(
                 containerColor = Color.White,
-            ), modifier = Modifier.padding(end = 12.dp, start = 2.dp, top = 12.dp)){
+            ), modifier = Modifier
+                .padding(end = 12.dp, start = 2.dp, top = 12.dp)
+                .clickable { onClick(item.name) }){
             Column(modifier = Modifier.padding(12.dp)) {
                 Image(painter = painterResource(id = item.img), contentDescription = "donuts",
                     modifier = Modifier.size(145.dp))
@@ -165,7 +171,7 @@ fun FeaturedItem(item: Featured) {
 }
 
 @Composable
-fun CategoriesButtons() {
+fun CategoriesButtons(onClick: (String) -> Unit) {
     var selectedCategory by remember { mutableStateOf("Hot") }
     val categories = listOf("Hot", "Iced", "Donuts")
 
@@ -199,7 +205,7 @@ fun CategoriesButtons() {
         else -> { getDonutsData() }
     }
 
-    CategoriesUI(state)
+    CategoriesUI(state, onClick)
 }
 
 @Composable
@@ -213,17 +219,23 @@ fun Buttons(btnName: String,textColor: Color, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun CategoriesUI(items: List<Categories>){
-    LazyColumn(modifier = Modifier.padding(top = 12.dp)) {
-        items(items){ item ->
-            CategoriesItem(item)
+fun CategoriesUI(items: List<Categories>, onClick: (String) -> Unit){
+//    LazyColumn(modifier = Modifier.padding(top = 12.dp)) {
+//        items(items){ item ->
+//            CategoriesItem(item)
+//        }
+//    }
+    Column(modifier = Modifier.padding(top = 12.dp)) {
+        items.forEach {
+            CategoriesItem(it, onClick)
         }
     }
 }
 
 @Composable
-fun CategoriesItem(item: Categories){
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)){
+fun CategoriesItem(item: Categories, onClick: (String) -> Unit){
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)
+        .clickable{ onClick(item.name) }){
         Image(painter = painterResource(id = item.img), contentDescription = "coffee",
             modifier = Modifier.size(50.dp))
         Text(item.name, color = TextColor, modifier = Modifier.padding(start = 12.dp))

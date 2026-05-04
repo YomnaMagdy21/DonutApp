@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.donutapp.R
+import com.example.donutapp.data.Categories
 import com.example.donutapp.ui.theme.Background
 import com.example.donutapp.ui.theme.Gray
 import com.example.donutapp.ui.theme.Primary
@@ -49,21 +50,21 @@ import com.example.donutapp.ui.theme.TextColor
 import kotlin.dec
 import kotlin.inc
 
-@Preview(showBackground = true)
 @Composable
-fun DetailsScreen(){
+fun DetailsScreen(state: Categories? = null, navigateBack: () -> Unit){
     Column(modifier = Modifier
         .fillMaxSize()
         .background(color = Background)){
-        BackButton()
-        Img()
-        DetailsContainer()
+        BackButton(navigateBack)
+        Img(state)
+        DetailsContainer(state)
     }
 }
 
 @Composable
-fun BackButton(){
-    Card(modifier = Modifier.padding(top = 42.dp, start = 24.dp).size(32.dp),
+fun BackButton(navigateBack: () -> Unit){
+    Card(modifier = Modifier.padding(top = 42.dp, start = 24.dp).size(32.dp)
+        .clickable { navigateBack() },
         colors = CardDefaults.cardColors(
             containerColor = Color.White,
         ),
@@ -75,14 +76,14 @@ fun BackButton(){
 }
 
 @Composable
-fun Img(){
-    Image(painter = painterResource(id = R.drawable.pumpkin_spice), contentDescription = "pumpkin spice",
-        modifier = Modifier.fillMaxWidth().height(334.dp)
+fun Img(state: Categories? = null){
+    Image(painter = painterResource(id = state?.img ?: R.drawable.pumpkin_spice), contentDescription = state?.name,
+        modifier = Modifier.fillMaxWidth().height(294.dp)
     )
 }
 
 @Composable
-fun DetailsContainer(){
+fun DetailsContainer(state: Categories? = null){
     var isVisible by remember { mutableStateOf(false) }
     val context = LocalContext.current
     Box(modifier = Modifier.padding(top = 24.dp)){
@@ -92,15 +93,15 @@ fun DetailsContainer(){
             ,modifier = Modifier.fillMaxHeight()){
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.padding(16.dp)){
-                    Text("Pumpkin Spice", color = TextColor, modifier = Modifier.weight(0.5f),
+                    Text(state?.name ?: "Pumpkin Spice", color = TextColor, modifier = Modifier.weight(0.5f),
                         fontSize = 32.sp,
                         fontWeight = FontWeight.SemiBold)
                     Image(painter = painterResource(id = R.drawable.ic_favorite), contentDescription = "favorite",
                         modifier = Modifier.size(39.dp)
-                            .clickable{ Toast.makeText(context, "Add to favorite", Toast.LENGTH_SHORT).show() })
+                            .clickable{ Toast.makeText(context, "Added to favorite Successfully", Toast.LENGTH_SHORT).show() })
                 }
                 Text("Glazed old fashioned pumpkin spice cake donut . 410 cal", color = TextColor,
-                    modifier = Modifier.width(230.dp).padding(vertical = 12.dp).padding(start = 16.dp),
+                    modifier = Modifier.width(250.dp).padding(vertical = 12.dp).padding(start = 16.dp),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium)
                 Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -115,7 +116,8 @@ fun DetailsContainer(){
                     Text("May contain Milk, Eggs, Wheat, Tree Nuts, Peanuts, Seasame and Soy.", color = TextColor,
                         modifier = Modifier.width(250.dp).padding(top = 8.dp, start = 16.dp),
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Normal
+                        fontWeight = FontWeight.Normal,
+                        lineHeight = 16.sp
                         )
                     Text("For additional nutritional information, please visit", color = TextColor,
                         modifier = Modifier.width(273.dp).padding(top = 8.dp, start = 16.dp),
@@ -128,14 +130,14 @@ fun DetailsContainer(){
                         style = TextStyle(textDecoration = TextDecoration.Underline)
                     )
                 }
-                CardUI(context)
+                CardUI(context, state)
             }
         }
     }
 }
 
 @Composable
-fun CardUI(context: Context){
+fun CardUI(context: Context, state: Categories?){
     Card(colors = CardDefaults.cardColors(
         containerColor = Background), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxSize().padding(top = 12.dp)
@@ -145,7 +147,7 @@ fun CardUI(context: Context){
                 Text("Price", color = TextColor,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Normal)
-                Text("$ ${4.00}", color = TextColor,
+                Text("$ ${state?.price}", color = TextColor,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(top = 4.dp))
@@ -163,7 +165,7 @@ fun CardUI(context: Context){
                 }
             }
         }
-        Button(onClick = { Toast.makeText(context, "Add to bag", Toast.LENGTH_SHORT).show() },
+        Button(onClick = { Toast.makeText(context, "Added to bag Successfully", Toast.LENGTH_SHORT).show() },
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Primary),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp)){
