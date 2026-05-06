@@ -11,7 +11,8 @@ import com.example.donutapp.ui.theme.Gray
 
 @Composable
 fun BottomNavBarScreens(title: String){
-    Box(contentAlignment = Alignment.Center,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier.fillMaxSize()) {
         Text(title, color = Gray, textAlign = TextAlign.Center)
     }

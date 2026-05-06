@@ -1,7 +1,6 @@
-package com.example.donutapp.data
+package com.example.donutapp.presentation.util
 
 import com.example.donutapp.R
-import com.example.donutapp.presentation.util.NavigationItem
 
 fun getNavigationItems(): List<NavigationItem> = listOf(
     NavigationItem("Home", R.drawable.ic_home,"home"),

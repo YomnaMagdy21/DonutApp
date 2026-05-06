@@ -1,4 +1,4 @@
-package com.example.donutapp.data
+package com.example.donutapp.presentation.util
 
 import androidx.annotation.DrawableRes
 
